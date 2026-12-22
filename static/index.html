@@ -1,0 +1,2241 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مِخرج — استوديو فيديو الذكاء الاصطناعي</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="مِخرج" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      --background: #0b0e14;
+      --content: #0e131b;
+      --card: #131922;
+      --card-border: #232d3b;
+      --border: #263140;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --primary: #e89836;
+      --primary-foreground: #0b0e14;
+      --secondary: #1e2736;
+      --secondary-foreground: #e2e8f0;
+      --success: #22c55e;
+      --error: #ef4444;
+      --link: #f5b45e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+    input[type="range"] {
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .tab-btn[data-active="true"] {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .chip-btn[data-active="true"] {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .scene-card[data-selected="true"] {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1px var(--primary);
+    }
+    ::-webkit-scrollbar { height: 6px; width: 6px; }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 999px;
+    }
+    .monitor-frame {
+      background: #08090c;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased">
+  <div class="max-w-[1440px] mx-auto px-3 sm:px-5 py-3 sm:py-4 space-y-3 min-w-0">
+
+    <!-- Top Header Bar -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center shrink-0">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="4" width="15" height="16" rx="2"></rect>
+            <path d="m17 10 5-3v10l-5-3z"></path>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight truncate">مِخرج — استوديو فيديو الذكاء الاصطناعي</h1>
+          <p class="text-xs text-[var(--muted-foreground)] truncate">مشاهد غير محدودة • تحكم يدوي كامل • بدون علامة مائية</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button id="btnInstallPwa" class="hidden px-2.5 py-1.5 rounded-lg bg-[var(--success)] text-[#05140a] text-xs font-bold hover:opacity-90 transition">
+          تثبيت التطبيق
+        </button>
+        <a href="https://colab.research.google.com/github/h08h12-cloud/mukhrij-studio/blob/main/Mukhrij_Wan21_Colab_T4.ipynb" target="_blank" rel="noopener" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-[var(--link)] text-xs font-bold hover:opacity-90 transition">
+          مولّد AI (Colab)
+        </a>
+        <button id="btnEngineModal" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] text-xs font-medium hover:opacity-90 transition flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-[var(--success)]" id="engineStatusDot"></span>
+          <span id="engineStatusLabel">محرك المتصفح الحر</span>
+        </button>
+        <button id="btnSaveProject" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] text-xs font-medium hover:bg-[var(--secondary)] transition">
+          حفظ المشروع
+        </button>
+        <label class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] text-xs font-medium hover:bg-[var(--secondary)] transition cursor-pointer">
+          استيراد
+          <input id="inputLoadProject" type="file" accept=".json" class="hidden" />
+        </label>
+        <button id="btnExportComfy" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] text-xs font-medium hover:bg-[var(--secondary)] transition">
+          خطة ComfyUI
+        </button>
+        <button id="btnExportVideo" class="px-3.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold hover:opacity-90 transition flex items-center gap-1.5">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          تصدير فيديو (.webm)
+        </button>
+      </div>
+    </header>
+
+    <!-- Export Progress Banner -->
+    <div id="exportBanner" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-xl px-4 py-3 space-y-2">
+      <div class="flex items-center justify-between gap-2 text-xs">
+        <span id="exportStatusText" class="font-medium">جارٍ تسجيل وإخراج الفيديو بجودة عالية...</span>
+        <div class="flex items-center gap-2">
+          <span id="exportPercent" class="font-mono tabular-nums font-bold">0%</span>
+          <button id="btnCancelExport" class="px-2 py-0.5 rounded border border-[var(--border)] hover:bg-[var(--secondary)]">إلغاء</button>
+        </div>
+      </div>
+      <div class="w-full h-2 rounded-full bg-[var(--secondary)] overflow-hidden">
+        <div id="exportProgressBar" class="h-full bg-[var(--primary)] transition-all duration-150" style="width: 0%"></div>
+      </div>
+    </div>
+
+    <!-- Download Result Banner -->
+    <div id="downloadBanner" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="text-xs space-y-0.5">
+        <div class="font-bold text-[var(--success)]">تم تصدير الفيديو بنجاح بدون علامة مائية!</div>
+        <div id="downloadMeta" class="text-[var(--muted-foreground)] font-mono"></div>
+      </div>
+      <div class="flex items-center gap-2">
+        <a id="downloadLink" download="mukhrij-video.webm" class="px-3.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold hover:opacity-90">
+          تنزيل الملف
+        </a>
+        <button id="btnCloseDownload" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] text-xs hover:bg-[var(--secondary)]">إغلاق</button>
+      </div>
+    </div>
+
+    <!-- Main Studio Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 min-w-0">
+
+      <!-- Monitor & Playback Column (7 cols on lg) -->
+      <section class="lg:col-span-7 space-y-3 min-w-0">
+        <!-- Preview Monitor Card -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2">
+              <span class="font-bold">شاشة المعاينة السينمائية</span>
+              <span id="badgeSceneNum" class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] font-mono tabular-nums">مشهد 1 / 4</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <select id="selectAspect" class="px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-xs">
+                <option value="16:9">16:9 يوتيوب</option>
+                <option value="9:16">9:16 ريلز / تيك توك</option>
+                <option value="1:1">1:1 مربع</option>
+                <option value="21:9">21:9 سينما عريضة</option>
+              </select>
+              <select id="selectRes" class="px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-xs">
+                <option value="720">720p HD</option>
+                <option value="1080" selected>1080p Full HD</option>
+                <option value="1440">1440p 2K</option>
+              </select>
+              <select id="selectFps" class="px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-xs">
+                <option value="24">24 FPS</option>
+                <option value="30" selected>30 FPS</option>
+                <option value="60">60 FPS</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Canvas Container -->
+          <div class="monitor-frame rounded-lg overflow-hidden border border-[var(--border)] flex items-center justify-center relative" style="min-height: 220px; max-height: 460px;">
+            <canvas id="previewCanvas" class="max-w-full max-h-[440px] w-auto h-auto block"></canvas>
+            <div id="liveRecBadge" class="hidden absolute top-2.5 right-2.5 px-2 py-0.5 rounded bg-[var(--error)] text-white text-xs font-bold tracking-wide">
+              ● REC
+            </div>
+          </div>
+
+          <!-- Transport Controls -->
+          <div class="space-y-2">
+            <div class="flex items-center gap-2">
+              <span id="timeCurrent" class="text-xs font-mono tabular-nums text-[var(--muted-foreground)] w-11 text-center">00:00</span>
+              <input id="scrubSlider" type="range" min="0" max="1000" value="0" class="flex-1 min-w-0" />
+              <span id="timeTotal" class="text-xs font-mono tabular-nums text-[var(--muted-foreground)] w-11 text-center">00:18</span>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <button id="btnPlayPause" class="px-3.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold hover:opacity-90 flex items-center gap-1.5">
+                  <svg id="iconPlay" width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+                  <svg id="iconPause" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" class="hidden"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+                  <span id="playPauseLabel">تشغيل</span>
+                </button>
+                <button id="btnRestart" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs hover:bg-[var(--secondary)]">من البداية</button>
+                <button id="btnPreviewScene" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs hover:bg-[var(--secondary)]">تشغيل المشهد</button>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <label class="flex items-center gap-1.5 text-[var(--muted-foreground)]">
+                  الموسيقى:
+                  <select id="selectMusic" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-xs">
+                    <option value="epic" selected>ملحمي سينمائي</option>
+                    <option value="ambient">هدوء عميق</option>
+                    <option value="drone">غموض ودراما</option>
+                    <option value="piano">مفاتيح ليلية</option>
+                    <option value="none">بدون موسيقى</option>
+                  </select>
+                </label>
+                <label class="flex items-center gap-1 text-[var(--muted-foreground)]">
+                  <input id="musicVol" type="range" min="0" max="100" value="45" class="w-16" />
+                </label>
+                <label class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer hover:bg-[var(--secondary)]">
+                  صوت خارجي
+                  <input id="inputMasterAudio" type="file" accept="audio/*" class="hidden" />
+                </label>
+              </div>
+            </div>
+            <div id="masterAudioInfo" class="hidden text-xs text-[var(--muted-foreground)] flex items-center justify-between bg-[var(--secondary)] px-2.5 py-1 rounded-md">
+              <span id="masterAudioName" class="truncate"></span>
+              <button id="btnClearMasterAudio" class="text-[var(--error)] font-medium mr-2">حذف الصوت</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Timeline / Storyboard Strip -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <h2 class="text-sm font-bold">الخط الزمني والمشاهد</h2>
+              <span id="sceneCountBadge" class="text-xs px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] font-mono tabular-nums">4 مشاهد • 18 ث</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="btnAddScene" class="px-2.5 py-1 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold hover:opacity-90">+ إضافة مشهد</button>
+              <button id="btnDuplicateScene" class="px-2.5 py-1 rounded-lg border border-[var(--border)] text-xs hover:bg-[var(--secondary)]">تكرار</button>
+              <button id="btnDeleteScene" class="px-2.5 py-1 rounded-lg border border-[var(--border)] text-[var(--error)] text-xs hover:bg-[var(--secondary)]">حذف</button>
+            </div>
+          </div>
+
+          <div id="timelineStrip" class="flex items-stretch gap-2 overflow-x-auto pb-1.5"></div>
+        </div>
+      </section>
+
+      <!-- Inspector / Full Control Column (5 cols on lg) -->
+      <aside class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-3 min-w-0">
+        <!-- Inspector Tabs -->
+        <div class="flex items-center gap-1 overflow-x-auto pb-1 border-b border-[var(--border)]">
+          <button class="tab-btn whitespace-nowrap px-2.5 py-1.5 rounded-lg border border-transparent text-xs font-medium transition" data-tab="scene" data-active="true">المشهد و AI</button>
+          <button class="tab-btn whitespace-nowrap px-2.5 py-1.5 rounded-lg border border-transparent text-xs font-medium transition" data-tab="camera" data-active="false">الكاميرا والحركة</button>
+          <button class="tab-btn whitespace-nowrap px-2.5 py-1.5 rounded-lg border border-transparent text-xs font-medium transition" data-tab="color" data-active="false">الألوان والتأثيرات</button>
+          <button class="tab-btn whitespace-nowrap px-2.5 py-1.5 rounded-lg border border-transparent text-xs font-medium transition" data-tab="text" data-active="false">النص والصوت</button>
+        </div>
+
+        <!-- Tab 1: Scene & AI Prompt -->
+        <div id="panel-scene" class="inspector-panel space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <label class="space-y-1 text-xs">
+              <span class="font-medium text-[var(--muted-foreground)]">عنوان المشهد</span>
+              <input id="fTitle" type="text" class="w-full px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-xs" />
+            </label>
+            <label class="space-y-1 text-xs">
+              <span class="font-medium text-[var(--muted-foreground)]">المدة (ثواني)</span>
+              <div class="flex items-center gap-2">
+                <input id="fDuration" type="number" min="1" max="60" step="0.5" class="w-20 px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-xs font-mono" />
+                <input id="fDurationRange" type="range" min="1" max="30" step="0.5" class="flex-1" />
+              </div>
+            </label>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-medium text-[var(--muted-foreground)]">مصدر الصورة أو الخلفية السينمائية</span>
+              <label class="text-[var(--link)] cursor-pointer hover:underline font-medium">
+                رفع صورة من جهازك
+                <input id="inputSceneImage" type="file" accept="image/*" class="hidden" />
+              </label>
+            </div>
+            <div id="backdropGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5"></div>
+            <div id="uploadedImageNotice" class="hidden text-xs bg-[var(--secondary)] px-2.5 py-1.5 rounded-lg flex items-center justify-between">
+              <span class="truncate">تستخدم صورة مرفوعة من جهازك</span>
+              <button id="btnClearSceneImage" class="text-[var(--error)] font-medium mr-2">العودة للمشهد المولّد</button>
+            </div>
+          </div>
+
+          <label class="block space-y-1 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-medium text-[var(--muted-foreground)]">وصف المشهد (Prompt لمحركات AI)</span>
+              <button id="btnEnhancePrompt" type="button" class="text-[var(--link)] hover:underline">تحسين سينمائي تلقائي</button>
+            </div>
+            <textarea id="fPrompt" rows="3" placeholder="اكتب وصفاً تفصيلياً للمشهد، الإضاءة، العدسة، الحركة..." class="w-full px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-xs resize-y"></textarea>
+          </label>
+
+          <label class="block space-y-1 text-xs">
+            <span class="font-medium text-[var(--muted-foreground)]">الوصف السلبي (Negative Prompt)</span>
+            <input id="fNegPrompt" type="text" class="w-full px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-xs" />
+          </label>
+
+          <div class="grid grid-cols-2 gap-2.5 pt-1 border-t border-[var(--border)]">
+            <label class="space-y-1 text-xs">
+              <span class="font-medium text-[var(--muted-foreground)]">نموذج الفيديو المحلي</span>
+              <select id="fModel" class="w-full px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-xs">
+                <option value="wan2.2-14b">Wan 2.2 (14B)</option>
+                <option value="wan2.1-i2v">Wan 2.1 (Image-to-Video)</option>
+                <option value="ltx-video">LTX-Video (سريع)</option>
+                <option value="hunyuan-video">HunyuanVideo</option>
+                <option value="cogvideox">CogVideoX</option>
+                <option value="framepack">FramePack (مقاطع طويلة)</option>
+              </select>
+            </label>
+            <label class="space-y-1 text-xs">
+              <div class="flex items-center justify-between">
+                <span class="font-medium text-[var(--muted-foreground)]">البذرة (Seed)</span>
+                <button id="btnRandSeed" type="button" class="text-[var(--link)] hover:underline">عشوائي</button>
+              </div>
+              <input id="fSeed" type="number" class="w-full px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-xs font-mono" />
+            </label>
+            <label class="space-y-1 text-xs">
+              <div class="flex justify-between">
+                <span class="text-[var(--muted-foreground)]">CFG Scale</span>
+                <span id="valCfg" class="font-mono">6.5</span>
+              </div>
+              <input id="fCfg" type="range" min="1" max="15" step="0.5" class="w-full" />
+            </label>
+            <label class="space-y-1 text-xs">
+              <div class="flex justify-between">
+                <span class="text-[var(--muted-foreground)]">الخطوات (Steps)</span>
+                <span id="valSteps" class="font-mono">28</span>
+              </div>
+              <input id="fSteps" type="range" min="8" max="60" step="1" class="w-full" />
+            </label>
+          </div>
+          <div class="pt-1 flex flex-wrap items-center gap-2">
+            <button id="btnGenerateBackend" type="button" class="flex-1 px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] text-xs font-medium hover:opacity-90">
+              إرسال المشهد إلى محرك ComfyUI المحلي
+            </button>
+          </div>
+          <p id="backendNote" class="text-xs text-[var(--muted-foreground)]">يعمل مباشرة في المتصفح مجاناً الآن، وعند تشغيل الخادم المحلي (mukhrij-studio) يولّد الفيديو الحقيقي عبر GPU.</p>
+        </div>
+
+        <!-- Tab 2: Camera & Motion -->
+        <div id="panel-camera" class="inspector-panel hidden space-y-3">
+          <div class="space-y-1.5">
+            <span class="text-xs font-medium text-[var(--muted-foreground)]">حركة الكاميرا</span>
+            <div id="cameraGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5"></div>
+          </div>
+
+          <label class="block space-y-1 text-xs">
+            <div class="flex justify-between">
+              <span class="text-[var(--muted-foreground)]">شدة الحركة والزوم</span>
+              <span id="valMotion" class="font-mono">65%</span>
+            </div>
+            <input id="fMotion" type="range" min="0" max="200" step="5" class="w-full" />
+          </label>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <label class="space-y-1 text-xs">
+              <span class="text-[var(--muted-foreground)]">نعومة الحركة (Easing)</span>
+              <select id="fEasing" class="w-full px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-xs">
+                <option value="smooth">ناعمة (Smooth)</option>
+                <option value="linear">ثابتة (Linear)</option>
+                <option value="easeIn">تسارع تدريجي</option>
+                <option value="easeOut">تباطؤ سينمائي</option>
+              </select>
+            </label>
+            <label class="space-y-1 text-xs">
+              <span class="text-[var(--muted-foreground)]">الانتقال للمشهد التالي</span>
+              <select id="fTransition" class="w-full px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-xs">
+                <option value="crossfade">تلاشي متداخل</option>
+                <option value="fadeblack">تلاشي للأسود</option>
+                <option value="slide">انزلاق جانبي</option>
+                <option value="zoomflash">وميض وزوم</option>
+                <option value="cut">قطع مباشر (Cut)</option>
+              </select>
+            </label>
+          </div>
+
+          <label class="block space-y-1 text-xs">
+            <div class="flex justify-between">
+              <span class="text-[var(--muted-foreground)]">مدة الانتقال</span>
+              <span id="valTransDur" class="font-mono">0.7 ث</span>
+            </div>
+            <input id="fTransDur" type="range" min="0.2" max="2.0" step="0.1" class="w-full" />
+          </label>
+
+          <label class="block space-y-1 text-xs">
+            <div class="flex justify-between">
+              <span class="text-[var(--muted-foreground)]">اهتزاز الكاميرا اليدوية</span>
+              <span id="valShake" class="font-mono">0%</span>
+            </div>
+            <input id="fShake" type="range" min="0" max="100" step="5" class="w-full" />
+          </label>
+        </div>
+
+        <!-- Tab 3: Color Grading & VFX -->
+        <div id="panel-color" class="inspector-panel hidden space-y-3">
+          <div class="space-y-1.5">
+            <span class="text-xs font-medium text-[var(--muted-foreground)]">أنماط التلوين السينمائي (LUTs)</span>
+            <div id="gradeGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5"></div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-x-3 gap-y-2 text-xs">
+            <label class="space-y-0.5">
+              <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">السطوع</span><span id="valBright" class="font-mono">100%</span></div>
+              <input id="fBright" type="range" min="50" max="160" class="w-full" />
+            </label>
+            <label class="space-y-0.5">
+              <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">التباين</span><span id="valContrast" class="font-mono">105%</span></div>
+              <input id="fContrast" type="range" min="60" max="180" class="w-full" />
+            </label>
+            <label class="space-y-0.5">
+              <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">التشبع</span><span id="valSat" class="font-mono">110%</span></div>
+              <input id="fSat" type="range" min="0" max="200" class="w-full" />
+            </label>
+            <label class="space-y-0.5">
+              <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">الحرارة اللونية</span><span id="valTemp" class="font-mono">0</span></div>
+              <input id="fTemp" type="range" min="-50" max="50" class="w-full" />
+            </label>
+            <label class="space-y-0.5">
+              <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">تعتيم الأطراف (Vignette)</span><span id="valVig" class="font-mono">45%</span></div>
+              <input id="fVig" type="range" min="0" max="100" class="w-full" />
+            </label>
+            <label class="space-y-0.5">
+              <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">تحبب الفيلم (Grain)</span><span id="valGrain" class="font-mono">18%</span></div>
+              <input id="fGrain" type="range" min="0" max="80" class="w-full" />
+            </label>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 pt-1 border-t border-[var(--border)]">
+            <label class="space-y-1 text-xs">
+              <span class="text-[var(--muted-foreground)]">التأثير الجوي (VFX)</span>
+              <select id="fVfx" class="w-full px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-xs">
+                <option value="none">بدون</option>
+                <option value="dust">غبار وبوكيه ذهبي</option>
+                <option value="rain">مطر سينمائي</option>
+                <option value="snow">ثلوج ناعمة</option>
+                <option value="embers">شرار وجمر</option>
+                <option value="lightleak">تسرب ضوئي (Light Leak)</option>
+              </select>
+            </label>
+            <label class="space-y-1 text-xs">
+              <span class="text-[var(--muted-foreground)]">الأشرطة السينمائية</span>
+              <select id="fLetterbox" class="w-full px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-xs">
+                <option value="none">بدون</option>
+                <option value="2.39">2.39:1 عريض سينمائي</option>
+                <option value="1.85">1.85:1 خفيف</option>
+              </select>
+            </label>
+          </div>
+          <button id="btnApplyGradeAll" type="button" class="w-full px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-xs font-medium hover:opacity-90">
+            تطبيق الألوان والأشرطة على جميع المشاهد
+          </button>
+        </div>
+
+        <!-- Tab 4: Subtitles & Voiceover -->
+        <div id="panel-text" class="inspector-panel hidden space-y-3">
+          <label class="block space-y-1 text-xs">
+            <span class="font-medium text-[var(--muted-foreground)]">العنوان أو الترجمة العربية على الشاشة</span>
+            <textarea id="fSubtitle" rows="2" placeholder="اكتب النص اللي يظهر بهذا المشهد..." class="w-full px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-xs resize-y"></textarea>
+          </label>
+
+          <label class="block space-y-1 text-xs">
+            <span class="font-medium text-[var(--muted-foreground)]">نص ثانوي (اختياري)</span>
+            <input id="fSubSecondary" type="text" placeholder="مثال: اسم القناة أو ملاحظة فرعية" class="w-full px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-xs" />
+          </label>
+
+          <div class="grid grid-cols-2 gap-2.5 text-xs">
+            <label class="space-y-1">
+              <span class="text-[var(--muted-foreground)]">المكان</span>
+              <select id="fSubPos" class="w-full px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-xs">
+                <option value="bottom">أسفل الشاشة</option>
+                <option value="center">الوسط (عنوان)</option>
+                <option value="top">أعلى الشاشة</option>
+              </select>
+            </label>
+            <label class="space-y-1">
+              <span class="text-[var(--muted-foreground)]">حركة النص</span>
+              <select id="fSubAnim" class="w-full px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-xs">
+                <option value="slide">صعود ناعم</option>
+                <option value="fade">ظهور تدريجي</option>
+                <option value="typewriter">آلة كاتبة</option>
+                <option value="pop">تكبير ديناميكي</option>
+                <option value="none">ثابت</option>
+              </select>
+            </label>
+            <label class="space-y-1">
+              <span class="text-[var(--muted-foreground)]">خلفية النص</span>
+              <select id="fSubStyle" class="w-full px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-xs">
+                <option value="pill">شريط زجاجي</option>
+                <option value="shadow">ظل سينمائي نظيف</option>
+                <option value="box">إطار بارز</option>
+              </select>
+            </label>
+            <label class="space-y-1">
+              <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">الحجم</span><span id="valSubSize" class="font-mono">42</span></div>
+              <input id="fSubSize" type="range" min="20" max="80" class="w-full" />
+            </label>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-[var(--border)] text-xs">
+            <label class="flex items-center gap-1.5 text-[var(--muted-foreground)]">
+              لون النص:
+              <input id="fSubColor" type="color" value="#ffffff" class="w-7 h-6 rounded border border-[var(--border)] cursor-pointer bg-transparent" />
+            </label>
+            <button id="btnSpeakPreview" type="button" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-xs font-medium hover:opacity-90">
+              معاينة نطق النص (TTS)
+            </button>
+          </div>
+
+          <p class="text-xs text-[var(--muted-foreground)]">ملاحظة: عند تشغيل المشروع المحلي (`mukhrij-studio`) يتم توليد التعليق الصوتي العربي عبر Edge-TTS أو ملفاتك المحلية ودمجه داخل ملف MP4.</p>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Engine Config Modal -->
+    <div id="engineModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl max-w-lg w-full p-4 space-y-3">
+        <div class="flex items-center justify-between border-b border-[var(--border)] pb-2">
+          <h3 class="text-sm font-bold">إعدادات محركات التوليد الحر (أنت المسيطر)</h3>
+          <button id="btnCloseEngineModal" class="px-2 py-0.5 rounded border border-[var(--border)] text-xs hover:bg-[var(--secondary)]">إغلاق</button>
+        </div>
+
+        <div class="space-y-2.5 text-xs">
+          <label class="block space-y-1">
+            <span class="font-medium text-[var(--muted-foreground)]">وضع التشغيل</span>
+            <select id="cfgMode" class="w-full px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]">
+              <option value="browser">محرك المتصفح الحر (مجاني 100% وبدون GPU)</option>
+              <option value="local_backend">الخادم المحلي mukhrij-studio (FFmpeg + ComfyUI + Ollama)</option>
+            </select>
+          </label>
+          <label class="block space-y-1">
+            <span class="font-medium text-[var(--muted-foreground)]">رابط الخادم المحلي (Backend URL)</span>
+            <input id="cfgBackendUrl" type="text" value="http://127.0.0.1:7860" class="w-full px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] font-mono" dir="ltr" />
+          </label>
+          <label class="block space-y-1">
+            <span class="font-medium text-[var(--muted-foreground)]">رابط ComfyUI (Wan 2.2 / LTX-Video / HunyuanVideo)</span>
+            <input id="cfgComfyUrl" type="text" value="http://127.0.0.1:8188" class="w-full px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] font-mono" dir="ltr" />
+          </label>
+          <label class="block space-y-1">
+            <span class="font-medium text-[var(--muted-foreground)]">رابط Ollama المحلي (كاتب السيناريو المجاني)</span>
+            <input id="cfgOllamaUrl" type="text" value="http://127.0.0.1:11434" class="w-full px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] font-mono" dir="ltr" />
+          </label>
+          <div class="bg-[var(--secondary)] rounded-lg p-2.5 text-[var(--secondary-foreground)] space-y-1">
+            <div class="font-bold">لماذا هذه البنية بدون حدود؟</div>
+            <p>كل البيانات والمفاتيح والمشاريع تبقى على جهازك فقط. عند ربط كرت الشاشة الخاص بك عبر ComfyUI أو عند استخدام وضع المتصفح المباشر، ماكو أي رصيد شهري ولا علامة مائية ولا سقف لعدد الفيديوهات.</p>
+          </div>
+          <div id="cfgTestResult" class="hidden px-2.5 py-1.5 rounded-lg border border-[var(--border)]"></div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-[var(--border)]">
+          <button id="btnTestBackend" class="px-3 py-1.5 rounded-lg border border-[var(--border)] text-xs hover:bg-[var(--secondary)]">فحص الاتصال</button>
+          <button id="btnSaveEngineCfg" class="px-3.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold">حفظ الإعدادات</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Subtle Status Toast -->
+    <div id="toast" class="hidden fixed bottom-4 left-4 z-50 bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] px-3.5 py-2 rounded-lg shadow-lg text-xs font-medium"></div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // Data Models & Cinema Presets
+    // =========================================================================
+    const BACKDROPS = [
+      { id: 'desert', label: 'صحراء الغروب', swatch: 'linear-gradient(135deg,#2a1810,#c97a32,#f7c97e)' },
+      { id: 'cyber', label: 'مدينة ممطرة', swatch: 'linear-gradient(135deg,#091521,#134252,#d97b29)' },
+      { id: 'nebula', label: 'سديم كوني', swatch: 'linear-gradient(135deg,#050914,#12344d,#53b3b8)' },
+      { id: 'forest', label: 'غابة ضبابية', swatch: 'linear-gradient(135deg,#0b1c15,#1e4435,#96bfa3)' },
+      { id: 'ocean', label: 'محيط قمري', swatch: 'linear-gradient(135deg,#071324,#12385c,#78b5d4)' },
+      { id: 'studio', label: 'استوديو ذهبي', swatch: 'linear-gradient(135deg,#17130f,#4a3621,#e8b45c)' },
+      { id: 'volcano', label: 'بركان ليلي', swatch: 'linear-gradient(135deg,#140908,#591d12,#f06f2b)' },
+      { id: 'minimal', label: 'بسيط راقي', swatch: 'linear-gradient(135deg,#111418,#262e38,#64748b)' }
+    ];
+
+    const CAMERAS = [
+      { id: 'zoom_in', label: 'زوم للأمام' },
+      { id: 'zoom_out', label: 'زوم للخلف' },
+      { id: 'ken_burns', label: 'كين بيرنز' },
+      { id: 'pan_right', label: 'تحريك يمين' },
+      { id: 'pan_left', label: 'تحريك يسار' },
+      { id: 'tilt_up', label: 'رفع للأعلى' },
+      { id: 'orbit', label: 'انجراف سينمائي' },
+      { id: 'dolly', label: 'دولي درامي' },
+      { id: 'static', label: 'ثابتة' }
+    ];
+
+    const GRADES = [
+      { id: 'cinematic_warm', label: 'سينمائي دافئ', brightness: 102, contrast: 112, saturation: 112, temp: 18, vignette: 45, grain: 16 },
+      { id: 'teal_orange', label: 'فيروزي وبرتقالي', brightness: 98, contrast: 118, saturation: 122, temp: -6, vignette: 52, grain: 14 },
+      { id: 'noir', label: 'أبيض وأسود', brightness: 100, contrast: 132, saturation: 0, temp: 0, vignette: 65, grain: 30 },
+      { id: 'golden', label: 'ساعة ذهبية', brightness: 108, contrast: 106, saturation: 125, temp: 30, vignette: 35, grain: 12 },
+      { id: 'night_cold', label: 'ليلي بارد', brightness: 94, contrast: 116, saturation: 92, temp: -28, vignette: 58, grain: 22 },
+      { id: 'original', label: 'أصلي طبيعي', brightness: 100, contrast: 100, saturation: 100, temp: 0, vignette: 0, grain: 0 }
+    ];
+
+    function makeScene(overrides = {}) {
+      return {
+        id: 'sc_' + Math.random().toString(36).slice(2, 9),
+        title: 'مشهد جديد',
+        backdrop: 'desert',
+        imageDataUrl: null,
+        duration: 4.5,
+        prompt: 'Ultra cinematic wide shot, dramatic volumetric lighting, 35mm anamorphic lens, rich film texture, smooth slow camera motion',
+        negPrompt: 'blurry, watermark, text, distorted faces, low quality, jitter, overexposed',
+        model: 'wan2.2-14b',
+        seed: Math.floor(Math.random() * 999999),
+        cfg: 6.5,
+        steps: 28,
+        camera: 'ken_burns',
+        motion: 70,
+        easing: 'smooth',
+        shake: 0,
+        transition: 'crossfade',
+        transDur: 0.7,
+        grade: 'cinematic_warm',
+        brightness: 102,
+        contrast: 112,
+        saturation: 112,
+        temp: 18,
+        vignette: 45,
+        grain: 16,
+        vfx: 'dust',
+        letterbox: '2.39',
+        subtitle: '',
+        subSecondary: '',
+        subPos: 'bottom',
+        subAnim: 'slide',
+        subStyle: 'pill',
+        subSize: 44,
+        subColor: '#ffffff',
+        ...overrides
+      };
+    }
+
+    const state = {
+      scenes: [
+        makeScene({
+          title: 'الافتتاحية — الصحراء',
+          backdrop: 'desert',
+          duration: 4.5,
+          camera: 'zoom_in',
+          motion: 80,
+          vfx: 'dust',
+          subtitle: 'أنت المخرج… بلا حدود ولا قيود',
+          subSecondary: 'استوديو مِخرج للذكاء الاصطناعي',
+          subPos: 'center',
+          subAnim: 'slide',
+          subSize: 52,
+          prompt: 'Ultra cinematic wide shot of golden Iraqi desert sand dunes at sunset, glowing sun rays, dust particles, 35mm anamorphic lens'
+        }),
+        makeScene({
+          title: 'المدينة الممطرة',
+          backdrop: 'cyber',
+          duration: 4.5,
+          camera: 'pan_left',
+          motion: 90,
+          grade: 'teal_orange',
+          brightness: 98, contrast: 118, saturation: 122, temp: -6, vignette: 52, grain: 14,
+          vfx: 'rain',
+          transition: 'fadeblack',
+          subtitle: 'تحكم كامل بكل كادر وإضاءة وحركة كاميرا',
+          subPos: 'bottom',
+          subAnim: 'fade',
+          subSize: 40,
+          prompt: 'Rainy futuristic city street at night, wet asphalt reflecting warm amber and cool teal lights, volumetric fog, Blade Runner cinematography'
+        }),
+        makeScene({
+          title: 'أعماق الكون',
+          backdrop: 'nebula',
+          duration: 4.5,
+          camera: 'orbit',
+          motion: 85,
+          grade: 'night_cold',
+          brightness: 98, contrast: 122, saturation: 118, temp: -18, vignette: 50, grain: 15,
+          vfx: 'dust',
+          transition: 'zoomflash',
+          subtitle: 'اربطه مع Wan 2.2 و LTX-Video على جهازك مجاناً',
+          subPos: 'bottom',
+          subAnim: 'typewriter',
+          subSize: 40,
+          prompt: 'Deep cosmic nebula with turquoise and silver stardust clouds, drifting camera through illuminated gas pillars, IMAX space documentary'
+        }),
+        makeScene({
+          title: 'الخاتمة الذهبية',
+          backdrop: 'studio',
+          duration: 4.5,
+          camera: 'zoom_out',
+          motion: 65,
+          grade: 'golden',
+          brightness: 106, contrast: 108, saturation: 120, temp: 26, vignette: 42, grain: 12,
+          vfx: 'lightleak',
+          transition: 'cut',
+          subtitle: 'صدّر فيديوك الآن بجودة احترافية',
+          subSecondary: 'بدون علامة مائية • تصدير مباشر',
+          subPos: 'center',
+          subAnim: 'pop',
+          subSize: 48,
+          prompt: 'Minimal golden hour bokeh studio backdrop with warm volumetric light leak, clean cinematic atmosphere, shallow depth of field'
+        })
+      ],
+      selectedIndex: 0,
+      aspect: '16:9',
+      res: 1080,
+      fps: 30,
+      music: 'epic',
+      musicVol: 0.45,
+      playing: false,
+      playhead: 0, // seconds
+      loopSceneOnly: false,
+      engine: {
+        mode: 'browser',
+        backendUrl: 'http://127.0.0.1:7860',
+        comfyUrl: 'http://127.0.0.1:8188',
+        ollamaUrl: 'http://127.0.0.1:11434'
+      }
+    };
+
+    const imageCache = new Map();
+    let masterAudioFile = null;
+    let masterAudioEl = null;
+    let exportAbort = false;
+    let isExporting = false;
+
+    // Deterministic particles pool so previews and exports match identically
+    const PARTICLES = Array.from({ length: 110 }, (_, i) => {
+      const s = (n) => Math.sin(i * 127.1 + n * 311.7) * 43758.5453 % 1;
+      return {
+        x: Math.abs(s(1)),
+        y: Math.abs(s(2)),
+        size: 0.4 + Math.abs(s(3)) * 1.6,
+        speed: 0.04 + Math.abs(s(4)) * 0.14,
+        phase: Math.abs(s(5)) * Math.PI * 2,
+        alpha: 0.2 + Math.abs(s(6)) * 0.65
+      };
+    });
+
+    // Reusable noise pattern for film grain
+    const grainCanvas = document.createElement('canvas');
+    grainCanvas.width = 180;
+    grainCanvas.height = 180;
+    (function buildGrain() {
+      const g = grainCanvas.getContext('2d');
+      const img = g.createImageData(180, 180);
+      for (let i = 0; i < img.data.length; i += 4) {
+        const v = Math.floor(Math.random() * 255);
+        img.data[i] = v; img.data[i + 1] = v; img.data[i + 2] = v; img.data[i + 3] = 28;
+      }
+      g.putImageData(img, 0, 0);
+    })();
+
+    // =========================================================================
+    // Helpers
+    // =========================================================================
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(msg) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => t.classList.add('hidden'), 2800);
+    }
+
+    function totalDuration() {
+      return state.scenes.reduce((acc, s) => acc + Math.max(1, Number(s.duration) || 4), 0);
+    }
+
+    function getSceneTiming(index) {
+      let start = 0;
+      for (let i = 0; i < index; i++) start += Math.max(1, Number(state.scenes[i].duration) || 4);
+      const dur = Math.max(1, Number(state.scenes[index].duration) || 4);
+      return { start, end: start + dur, dur };
+    }
+
+    function locatePlayhead(t) {
+      const tot = totalDuration();
+      const clamped = Math.max(0, Math.min(t, Math.max(0, tot - 0.001)));
+      let acc = 0;
+      for (let i = 0; i < state.scenes.length; i++) {
+        const dur = Math.max(1, Number(state.scenes[i].duration) || 4);
+        if (clamped < acc + dur || i === state.scenes.length - 1) {
+          return { index: i, localT: Math.max(0, clamped - acc), dur, progress: Math.min(1, (clamped - acc) / dur) };
+        }
+        acc += dur;
+      }
+      return { index: 0, localT: 0, dur: 4, progress: 0 };
+    }
+
+    function fmtTime(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+    }
+
+    function applyEasing(p, mode) {
+      p = Math.max(0, Math.min(1, p));
+      if (mode === 'linear') return p;
+      if (mode === 'easeIn') return p * p;
+      if (mode === 'easeOut') return 1 - (1 - p) * (1 - p);
+      return p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+    }
+
+    function getCanvasSize() {
+      const [aw, ah] = state.aspect.split(':').map(Number);
+      const base = Number(state.res) || 1080;
+      if (aw >= ah) {
+        const h = base;
+        const w = Math.round((base * aw / ah) / 2) * 2;
+        return { w: Math.min(w, 2560), h: Math.min(h, 1440) };
+      } else {
+        const w = Math.min(base, 1080);
+        const h = Math.round((w * ah / aw) / 2) * 2;
+        return { w, h };
+      }
+    }
+
+    function syncCanvasSize() {
+      const { w, h } = getCanvasSize();
+      const canvas = $('previewCanvas');
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+    }
+
+    function ensureImageLoaded(dataUrl) {
+      if (!dataUrl) return null;
+      if (imageCache.has(dataUrl)) {
+        const img = imageCache.get(dataUrl);
+        return img.complete && img.naturalWidth > 0 ? img : null;
+      }
+      const img = new Image();
+      img.onload = () => renderFrame();
+      img.src = dataUrl;
+      imageCache.set(dataUrl, img);
+      return null;
+    }
+
+    // =========================================================================
+    // Procedural Cinema Backdrops & VFX Renderer
+    // =========================================================================
+    function drawProceduralBackdrop(ctx, id, w, h, t) {
+      if (id === 'desert') {
+        const sky = ctx.createLinearGradient(0, 0, 0, h);
+        sky.addColorStop(0, '#1e1618');
+        sky.addColorStop(0.32, '#6b3a24');
+        sky.addColorStop(0.6, '#d98a3c');
+        sky.addColorStop(0.76, '#f6cf8a');
+        sky.addColorStop(1, '#3b2011');
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, w, h);
+
+        // Sun glow
+        const sx = w * (0.68 + Math.sin(t * 0.1) * 0.02);
+        const sy = h * 0.50;
+        const sun = ctx.createRadialGradient(sx, sy, w * 0.01, sx, sy, w * 0.36);
+        sun.addColorStop(0, 'rgba(255,248,220,0.95)');
+        sun.addColorStop(0.16, 'rgba(255,205,120,0.65)');
+        sun.addColorStop(0.5, 'rgba(235,125,45,0.18)');
+        sun.addColorStop(1, 'rgba(235,125,45,0)');
+        ctx.fillStyle = sun;
+        ctx.fillRect(0, 0, w, h);
+
+        // Volumetric rays
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        for (let i = 0; i < 6; i++) {
+          const ang = -0.35 + i * 0.13 + Math.sin(t * 0.25 + i) * 0.025;
+          ctx.fillStyle = 'rgba(255,220,150,0.06)';
+          ctx.beginPath();
+          ctx.moveTo(sx, sy);
+          ctx.lineTo(sx + Math.cos(ang + 1.8) * w * 1.2, sy + Math.sin(ang + 1.8) * h * 1.4);
+          ctx.lineTo(sx + Math.cos(ang + 2.0) * w * 1.2, sy + Math.sin(ang + 2.0) * h * 1.4);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // Layered parallax dunes
+        const layers = [
+          { y: 0.64, amp: 0.055, freq: 3.1, speed: 0.04, c1: '#854b23', c2: '#4d2712' },
+          { y: 0.72, amp: 0.065, freq: 2.3, speed: 0.09, c1: '#693416', c2: '#33170b' },
+          { y: 0.83, amp: 0.055, freq: 1.9, speed: 0.15, c1: '#421e0d', c2: '#1d0c05' }
+        ];
+        layers.forEach((L, idx) => {
+          const g = ctx.createLinearGradient(0, h * (L.y - 0.1), 0, h);
+          g.addColorStop(0, L.c1);
+          g.addColorStop(1, L.c2);
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.moveTo(0, h);
+          for (let x = 0; x <= w; x += Math.max(14, w / 55)) {
+            const nx = x / w;
+            const py = h * L.y - Math.sin(nx * Math.PI * L.freq + idx * 1.7 + t * L.speed) * h * L.amp
+              - Math.cos(nx * Math.PI * 1.3 - idx) * h * 0.025;
+            ctx.lineTo(x, py);
+          }
+          ctx.lineTo(w, h);
+          ctx.closePath();
+          ctx.fill();
+        });
+      } else if (id === 'cyber') {
+        const bg = ctx.createLinearGradient(0, 0, 0, h);
+        bg.addColorStop(0, '#07111a');
+        bg.addColorStop(0.55, '#0e2835');
+        bg.addColorStop(0.75, '#193b47');
+        bg.addColorStop(1, '#080e14');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+
+        // Fog mist
+        const fog = ctx.createRadialGradient(w * 0.5, h * 0.56, 10, w * 0.5, h * 0.56, w * 0.65);
+        fog.addColorStop(0, 'rgba(72,186,196,0.22)');
+        fog.addColorStop(0.6, 'rgba(232,140,56,0.08)');
+        fog.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = fog;
+        ctx.fillRect(0, 0, w, h);
+
+        // Skyscrapers left & right
+        for (let i = 0; i < 16; i++) {
+          const isLeft = i < 8;
+          const k = isLeft ? i : i - 8;
+          const bw = w * (0.045 + ((i * 37) % 10) * 0.004);
+          const bh = h * (0.34 + ((i * 53) % 34) * 0.012);
+          const bx = isLeft ? k * (w * 0.048) - (t * 6) % (w * 0.02) : w - (k + 1) * (w * 0.048) + (t * 6) % (w * 0.02);
+          ctx.fillStyle = i % 2 === 0 ? '#0b1922' : '#0f222d';
+          ctx.fillRect(bx, h * 0.72 - bh, bw, bh + h * 0.05);
+
+          // Glowing window strips
+          ctx.fillStyle = i % 3 === 0 ? 'rgba(245,166,76,0.65)' : 'rgba(92,214,218,0.5)';
+          for (let wy = 0; wy < 6; wy++) {
+            if ((i + wy) % 2 === 0) {
+              ctx.fillRect(bx + bw * 0.18, h * 0.7 - bh + wy * bh * 0.14, bw * 0.64, Math.max(2, h * 0.008));
+            }
+          }
+        }
+
+        // Wet street reflection
+        const road = ctx.createLinearGradient(0, h * 0.70, 0, h);
+        road.addColorStop(0, '#0c1820');
+        road.addColorStop(1, '#04080b');
+        ctx.fillStyle = road;
+        ctx.fillRect(0, h * 0.70, w, h * 0.30);
+
+        // Reflections shimmer
+        for (let i = 0; i < 18; i++) {
+          const rx = w * (0.1 + (i / 18) * 0.8) + Math.sin(t * 2 + i) * 6;
+          const rw = w * 0.028;
+          const col = i % 2 === 0 ? 'rgba(242,155,70,0.22)' : 'rgba(72,212,218,0.20)';
+          const rg = ctx.createLinearGradient(rx, h * 0.70, rx, h);
+          rg.addColorStop(0, col);
+          rg.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = rg;
+          ctx.fillRect(rx, h * 0.70, rw, h * 0.28);
+        }
+      } else if (id === 'nebula') {
+        ctx.fillStyle = '#040711';
+        ctx.fillRect(0, 0, w, h);
+
+        // Drifting gas clouds
+        const clouds = [
+          { x: 0.32 + Math.sin(t * 0.12) * 0.05, y: 0.45, r: 0.55, c: 'rgba(29,122,148,0.38)' },
+          { x: 0.68 + Math.cos(t * 0.10) * 0.05, y: 0.52, r: 0.52, c: 'rgba(214,132,68,0.25)' },
+          { x: 0.50, y: 0.36 + Math.sin(t * 0.09) * 0.04, r: 0.42, c: 'rgba(92,214,200,0.20)' }
+        ];
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        clouds.forEach((cl) => {
+          const g = ctx.createRadialGradient(w * cl.x, h * cl.y, 0, w * cl.x, h * cl.y, w * cl.r);
+          g.addColorStop(0, cl.c);
+          g.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, w, h);
+        });
+        ctx.restore();
+
+        // Crisp starfield
+        for (let i = 0; i < 120; i++) {
+          const px = ((i * 73.13 + t * (1 + (i % 5))) % 100) / 100 * w;
+          const py = ((i * 41.91) % 100) / 100 * h;
+          const twinkle = 0.45 + 0.55 * Math.sin(t * 2.5 + i);
+          ctx.fillStyle = `rgba(235,245,255,${twinkle * 0.85})`;
+          const sz = (i % 7 === 0 ? 2.4 : 1.1) * (w / 1000);
+          ctx.beginPath();
+          ctx.arc(px, py, Math.max(0.8, sz), 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else if (id === 'forest') {
+        const bg = ctx.createLinearGradient(0, 0, 0, h);
+        bg.addColorStop(0, '#10241d');
+        bg.addColorStop(0.45, '#2b5444');
+        bg.addColorStop(0.75, '#8ab096');
+        bg.addColorStop(1, '#0b1812');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+
+        // Mist bands
+        const mist = ctx.createRadialGradient(w * 0.5, h * 0.52, w * 0.02, w * 0.5, h * 0.52, w * 0.6);
+        mist.addColorStop(0, 'rgba(225,245,230,0.38)');
+        mist.addColorStop(1, 'rgba(225,245,230,0)');
+        ctx.fillStyle = mist;
+        ctx.fillRect(0, 0, w, h);
+
+        // Parallax pine silhouettes
+        [0.58, 0.72, 0.86].forEach((baseY, layer) => {
+          ctx.fillStyle = ['#1f3b2e', '#13281f', '#09140f'][layer];
+          const count = 14 - layer * 2;
+          for (let i = -1; i <= count; i++) {
+            const tx = (i / count) * w + ((t * (layer + 1) * 5) % (w / count)) - w * 0.02;
+            const th = h * (0.28 + layer * 0.1 + ((i * 29) % 12) * 0.01);
+            const tw = w * (0.04 + layer * 0.018);
+            ctx.beginPath();
+            ctx.moveTo(tx, h * baseY - th);
+            ctx.lineTo(tx - tw, h * baseY + h * 0.12);
+            ctx.lineTo(tx + tw, h * baseY + h * 0.12);
+            ctx.closePath();
+            ctx.fill();
+          }
+        });
+      } else if (id === 'ocean') {
+        const bg = ctx.createLinearGradient(0, 0, 0, h);
+        bg.addColorStop(0, '#071220');
+        bg.addColorStop(0.50, '#133a5e');
+        bg.addColorStop(0.56, '#1e5078');
+        bg.addColorStop(1, '#040a14');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+
+        // Moon
+        const mx = w * 0.5, my = h * 0.28, mr = Math.min(w, h) * 0.08;
+        const mg = ctx.createRadialGradient(mx, my, mr * 0.2, mx, my, mr * 3.8);
+        mg.addColorStop(0, 'rgba(235,245,255,0.95)');
+        mg.addColorStop(0.25, 'rgba(155,208,240,0.4)');
+        mg.addColorStop(1, 'rgba(155,208,240,0)');
+        ctx.fillStyle = mg;
+        ctx.fillRect(0, 0, w, h);
+
+        // Moon reflection shimmering on water
+        for (let y = h * 0.55; y < h; y += Math.max(4, h * 0.012)) {
+          const prog = (y - h * 0.55) / (h * 0.45);
+          const rw = (mr * 1.4 + prog * w * 0.22) * (0.7 + 0.3 * Math.sin(t * 2.5 + y * 0.12));
+          ctx.fillStyle = `rgba(195,228,250,${0.26 * (1 - prog * 0.65)})`;
+          ctx.fillRect(mx - rw / 2 + Math.sin(t * 1.8 + y * 0.08) * 10, y, rw, Math.max(2, h * 0.005));
+        }
+      } else if (id === 'studio') {
+        const bg = ctx.createLinearGradient(0, 0, w, h);
+        bg.addColorStop(0, '#14110e');
+        bg.addColorStop(0.5, '#3b2b1a');
+        bg.addColorStop(1, '#120f0c');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+
+        const g1 = ctx.createRadialGradient(w * (0.3 + Math.sin(t * 0.2) * 0.06), h * 0.35, 10, w * 0.35, h * 0.4, w * 0.55);
+        g1.addColorStop(0, 'rgba(245,190,92,0.52)');
+        g1.addColorStop(0.55, 'rgba(180,105,36,0.16)');
+        g1.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g1;
+        ctx.fillRect(0, 0, w, h);
+
+        // Large soft bokeh orbs
+        for (let i = 0; i < 16; i++) {
+          const bx = ((i * 23.7 + Math.sin(t * 0.25 + i) * 3) % 100) / 100 * w;
+          const by = ((i * 37.3 + Math.cos(t * 0.2 + i) * 4) % 100) / 100 * h;
+          const br = Math.min(w, h) * (0.04 + (i % 5) * 0.025);
+          const bg2 = ctx.createRadialGradient(bx, by, 0, bx, by, br);
+          bg2.addColorStop(0, 'rgba(255,216,140,0.18)');
+          bg2.addColorStop(0.8, 'rgba(255,190,95,0.06)');
+          bg2.addColorStop(1, 'rgba(255,190,95,0)');
+          ctx.fillStyle = bg2;
+          ctx.beginPath();
+          ctx.arc(bx, by, br, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else if (id === 'volcano') {
+        const bg = ctx.createLinearGradient(0, 0, 0, h);
+        bg.addColorStop(0, '#0f0808');
+        bg.addColorStop(0.55, '#3b150e');
+        bg.addColorStop(1, '#c94f1c');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+
+        const glow = ctx.createRadialGradient(w * 0.5, h * 0.9, 10, w * 0.5, h * 0.85, w * 0.65);
+        glow.addColorStop(0, 'rgba(255,155,60,0.75)');
+        glow.addColorStop(0.5, 'rgba(210,65,20,0.22)');
+        glow.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.fillStyle = '#140806';
+        ctx.beginPath();
+        ctx.moveTo(0, h);
+        ctx.lineTo(w * 0.25, h * 0.58);
+        ctx.lineTo(w * 0.42, h * 0.48);
+        ctx.lineTo(w * 0.58, h * 0.48);
+        ctx.lineTo(w * 0.78, h * 0.62);
+        ctx.lineTo(w, h);
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        const bg = ctx.createLinearGradient(0, 0, w, h);
+        bg.addColorStop(0, '#0f1419');
+        bg.addColorStop(1, '#222b36');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+        const orb = ctx.createRadialGradient(w * 0.5, h * 0.45, 0, w * 0.5, h * 0.45, w * 0.5);
+        orb.addColorStop(0, 'rgba(130,155,180,0.18)');
+        orb.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = orb;
+        ctx.fillRect(0, 0, w, h);
+      }
+    }
+
+    function drawVfxOverlay(ctx, vfx, w, h, t) {
+      if (!vfx || vfx === 'none') return;
+      ctx.save();
+      if (vfx === 'dust') {
+        for (const p of PARTICLES) {
+          const px = (p.x * w + Math.sin(t * 0.6 + p.phase) * 26 + w) % w;
+          const py = ((p.y - t * p.speed * 0.35) % 1 + 1) % 1 * h;
+          const r = p.size * (w / 420);
+          ctx.fillStyle = `rgba(255,228,170,${p.alpha * 0.55})`;
+          ctx.beginPath();
+          ctx.arc(px, py, Math.max(1, r), 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else if (vfx === 'rain') {
+        ctx.strokeStyle = 'rgba(205,230,245,0.34)';
+        ctx.lineWidth = Math.max(1, w / 900);
+        for (const p of PARTICLES) {
+          const px = ((p.x + t * 0.12) % 1) * w;
+          const py = ((p.y + t * (0.9 + p.speed * 4)) % 1) * h;
+          const len = (18 + p.size * 18) * (h / 720);
+          ctx.beginPath();
+          ctx.moveTo(px, py);
+          ctx.lineTo(px - len * 0.16, py + len);
+          ctx.stroke();
+        }
+      } else if (vfx === 'snow') {
+        for (const p of PARTICLES) {
+          const px = (p.x * w + Math.sin(t * 0.9 + p.phase) * 35 + w) % w;
+          const py = ((p.y + t * p.speed * 1.1) % 1) * h;
+          ctx.fillStyle = `rgba(245,250,255,${p.alpha * 0.72})`;
+          ctx.beginPath();
+          ctx.arc(px, py, Math.max(1.2, p.size * (w / 460)), 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else if (vfx === 'embers') {
+        ctx.globalCompositeOperation = 'screen';
+        for (const p of PARTICLES) {
+          const px = (p.x * w + Math.sin(t * 1.7 + p.phase) * 30 + w) % w;
+          const py = ((p.y - t * (0.22 + p.speed * 1.4)) % 1 + 1) % 1 * h;
+          ctx.fillStyle = `rgba(255,140,45,${p.alpha * 0.8})`;
+          ctx.beginPath();
+          ctx.arc(px, py, Math.max(1.2, p.size * (w / 520)), 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else if (vfx === 'lightleak') {
+        ctx.globalCompositeOperation = 'screen';
+        const lx = w * (0.1 + (Math.sin(t * 0.45) * 0.5 + 0.5) * 0.8);
+        const g = ctx.createRadialGradient(lx, h * 0.25, 0, lx, h * 0.35, w * 0.55);
+        g.addColorStop(0, 'rgba(255,168,72,0.34)');
+        g.addColorStop(0.5, 'rgba(255,98,38,0.12)');
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, h);
+      }
+      ctx.restore();
+    }
+
+    function drawSingleScene(ctx, scene, w, h, progress, globalT) {
+      const ep = applyEasing(progress, scene.easing);
+      const amt = (Number(scene.motion) || 0) / 100;
+
+      let scale = 1.08;
+      let tx = 0, ty = 0;
+      if (scene.camera === 'zoom_in') {
+        scale = 1.04 + ep * 0.22 * amt;
+      } else if (scene.camera === 'zoom_out') {
+        scale = 1.04 + (1 - ep) * 0.22 * amt;
+      } else if (scene.camera === 'ken_burns') {
+        scale = 1.08 + ep * 0.16 * amt;
+        tx = (ep - 0.5) * w * 0.06 * amt;
+        ty = (0.5 - ep) * h * 0.04 * amt;
+      } else if (scene.camera === 'pan_right') {
+        scale = 1.16 + 0.04 * amt;
+        tx = (ep - 0.5) * w * 0.10 * amt;
+      } else if (scene.camera === 'pan_left') {
+        scale = 1.16 + 0.04 * amt;
+        tx = (0.5 - ep) * w * 0.10 * amt;
+      } else if (scene.camera === 'tilt_up') {
+        scale = 1.16 + 0.04 * amt;
+        ty = (ep - 0.5) * h * 0.08 * amt;
+      } else if (scene.camera === 'orbit') {
+        scale = 1.18;
+        tx = Math.sin(ep * Math.PI * 1.5) * w * 0.04 * amt;
+        ty = Math.cos(ep * Math.PI * 1.2) * h * 0.03 * amt;
+      } else if (scene.camera === 'dolly') {
+        scale = 1.05 + ep * ep * 0.28 * amt;
+        ty = ep * h * 0.025 * amt;
+      } else {
+        scale = 1.0;
+      }
+
+      if (scene.shake > 0) {
+        const sAmp = (scene.shake / 100) * Math.min(w, h) * 0.015;
+        tx += Math.sin(globalT * 17.3) * sAmp;
+        ty += Math.cos(globalT * 21.1) * sAmp;
+      }
+
+      // Apply color grading filter
+      ctx.save();
+      ctx.filter = `brightness(${scene.brightness}%) contrast(${scene.contrast}%) saturate(${scene.saturation}%)`;
+      ctx.translate(w / 2 + tx, h / 2 + ty);
+      ctx.scale(scale, scale);
+      ctx.translate(-w / 2, -h / 2);
+
+      const img = ensureImageLoaded(scene.imageDataUrl);
+      if (img) {
+        // Cover fit
+        const ir = img.naturalWidth / img.naturalHeight;
+        const cr = w / h;
+        let dw = w, dh = h, dx = 0, dy = 0;
+        if (ir > cr) {
+          dw = h * ir; dx = -(dw - w) / 2;
+        } else {
+          dh = w / ir; dy = -(dh - h) / 2;
+        }
+        ctx.drawImage(img, dx, dy, dw, dh);
+      } else {
+        drawProceduralBackdrop(ctx, scene.backdrop, w, h, globalT);
+      }
+      ctx.restore();
+
+      // Temperature tint
+      if (scene.temp !== 0) {
+        ctx.save();
+        if (scene.temp > 0) {
+          ctx.fillStyle = `rgba(255,165,65,${scene.temp / 240})`;
+        } else {
+          ctx.fillStyle = `rgba(60,150,255,${Math.abs(scene.temp) / 240})`;
+        }
+        ctx.globalCompositeOperation = 'soft-light';
+        ctx.fillRect(0, 0, w, h);
+        ctx.restore();
+      }
+
+      // VFX particles
+      drawVfxOverlay(ctx, scene.vfx, w, h, globalT);
+
+      // Vignette
+      if (scene.vignette > 0) {
+        const vig = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.25, w / 2, h / 2, Math.max(w, h) * 0.72);
+        vig.addColorStop(0, 'rgba(0,0,0,0)');
+        vig.addColorStop(1, `rgba(0,0,0,${(scene.vignette / 100) * 0.85})`);
+        ctx.fillStyle = vig;
+        ctx.fillRect(0, 0, w, h);
+      }
+
+      // Film grain
+      if (scene.grain > 0) {
+        ctx.save();
+        ctx.globalAlpha = (scene.grain / 100) * 0.65;
+        const ox = Math.floor((Math.sin(globalT * 60) * 0.5 + 0.5) * 90);
+        const oy = Math.floor((Math.cos(globalT * 53) * 0.5 + 0.5) * 90);
+        const pat = ctx.createPattern(grainCanvas, 'repeat');
+        ctx.translate(-ox, -oy);
+        ctx.fillStyle = pat;
+        ctx.fillRect(ox, oy, w, h);
+        ctx.restore();
+      }
+
+      // Letterbox cinema bars
+      if (scene.letterbox && scene.letterbox !== 'none') {
+        const target = Number(scene.letterbox);
+        const cur = w / h;
+        if (target > cur) {
+          const innerH = w / target;
+          const barH = Math.max(0, (h - innerH) / 2);
+          ctx.fillStyle = '#000';
+          ctx.fillRect(0, 0, w, barH);
+          ctx.fillRect(0, h - barH, w, barH);
+        }
+      }
+
+      // Arabic RTL Subtitle / Title Rendering
+      drawSubtitle(ctx, scene, w, h, progress);
+    }
+
+    function wrapArabicText(ctx, text, maxW) {
+      const words = text.split(/\s+/).filter(Boolean);
+      const lines = [];
+      let line = '';
+      for (const word of words) {
+        const test = line ? line + ' ' + word : word;
+        if (ctx.measureText(test).width > maxW && line) {
+          lines.push(line);
+          line = word;
+        } else {
+          line = test;
+        }
+      }
+      if (line) lines.push(line);
+      return lines;
+    }
+
+    function drawSubtitle(ctx, scene, w, h, progress) {
+      const text = (scene.subtitle || '').trim();
+      const sub2 = (scene.subSecondary || '').trim();
+      if (!text && !sub2) return;
+
+      const scaleUnit = h / 720;
+      const fontSize = Math.round((Number(scene.subSize) || 42) * scaleUnit);
+      const sub2Size = Math.round(fontSize * 0.52);
+
+      // Compute entrance animation
+      let alpha = 1;
+      let offsetY = 0;
+      let scaleT = 1;
+      let displayText = text;
+      const inP = Math.min(1, progress / 0.18);
+      const outP = progress > 0.88 ? Math.max(0, (1 - progress) / 0.12) : 1;
+
+      if (scene.subAnim === 'fade') {
+        alpha = inP * outP;
+      } else if (scene.subAnim === 'slide') {
+        alpha = inP * outP;
+        offsetY = (1 - applyEasing(inP, 'easeOut')) * 26 * scaleUnit;
+      } else if (scene.subAnim === 'pop') {
+        alpha = inP * outP;
+        scaleT = 0.86 + applyEasing(inP, 'easeOut') * 0.14;
+      } else if (scene.subAnim === 'typewriter') {
+        alpha = outP;
+        const tp = Math.min(1, progress / 0.55);
+        displayText = text.slice(0, Math.ceil(text.length * tp));
+      }
+
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+      ctx.direction = 'rtl';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      let anchorY = h * 0.82;
+      if (scene.subPos === 'center') anchorY = h * 0.50;
+      if (scene.subPos === 'top') anchorY = h * 0.18;
+
+      ctx.translate(w / 2, anchorY + offsetY);
+      ctx.scale(scaleT, scaleT);
+
+      ctx.font = `700 ${fontSize}px "Segoe UI", Tahoma, Arial, sans-serif`;
+      const lines = displayText ? wrapArabicText(ctx, displayText, w * 0.82) : [];
+      const lineH = fontSize * 1.38;
+      const blockH = lines.length * lineH + (sub2 ? sub2Size * 1.8 : 0);
+
+      // Pill / Box background
+      if (scene.subStyle === 'pill' || scene.subStyle === 'box') {
+        let maxLineW = 0;
+        lines.forEach((l) => maxLineW = Math.max(maxLineW, ctx.measureText(l).width));
+        if (sub2) {
+          ctx.font = `500 ${sub2Size}px "Segoe UI", Tahoma, Arial, sans-serif`;
+          maxLineW = Math.max(maxLineW, ctx.measureText(sub2).width);
+          ctx.font = `700 ${fontSize}px "Segoe UI", Tahoma, Arial, sans-serif`;
+        }
+        const padX = 28 * scaleUnit;
+        const padY = 14 * scaleUnit;
+        const bw = maxLineW + padX * 2;
+        const bh = blockH + padY * 1.5;
+        ctx.fillStyle = scene.subStyle === 'pill' ? 'rgba(10,12,18,0.58)' : 'rgba(10,12,18,0.88)';
+        const rx = -bw / 2, ry = -bh / 2, rad = (scene.subStyle === 'pill' ? 18 : 6) * scaleUnit;
+        ctx.beginPath();
+        ctx.roundRect(rx, ry, bw, bh, rad);
+        ctx.fill();
+        if (scene.subStyle === 'box') {
+          ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+          ctx.lineWidth = Math.max(1.5, 2 * scaleUnit);
+          ctx.stroke();
+        }
+      }
+
+      // Draw text lines
+      ctx.shadowColor = 'rgba(0,0,0,0.75)';
+      ctx.shadowBlur = 12 * scaleUnit;
+      ctx.shadowOffsetY = 3 * scaleUnit;
+      ctx.fillStyle = scene.subColor || '#ffffff';
+
+      let curY = -blockH / 2 + lineH / 2;
+      lines.forEach((l) => {
+        ctx.fillText(l, 0, curY);
+        curY += lineH;
+      });
+      if (sub2) {
+        ctx.font = `500 ${sub2Size}px "Segoe UI", Tahoma, Arial, sans-serif`;
+        ctx.fillStyle = 'rgba(240,245,255,0.88)';
+        ctx.fillText(sub2, 0, curY + sub2Size * 0.25);
+      }
+      ctx.restore();
+    }
+
+    const scratchCanvas = document.createElement('canvas');
+
+    function renderFrame() {
+      syncCanvasSize();
+      const canvas = $('previewCanvas');
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width, h = canvas.height;
+      if (!state.scenes.length) {
+        ctx.fillStyle = '#08090c';
+        ctx.fillRect(0, 0, w, h);
+        return;
+      }
+
+      const loc = locatePlayhead(state.playhead);
+      const cur = state.scenes[loc.index];
+      const next = state.scenes[loc.index + 1];
+      const transDur = Math.min(cur.transDur || 0.6, cur.dur * 0.45);
+      const timeLeft = cur.dur - loc.localT;
+
+      if (next && cur.transition !== 'cut' && timeLeft < transDur) {
+        const tp = 1 - timeLeft / transDur;
+        if (cur.transition === 'fadeblack') {
+          if (tp < 0.5) {
+            drawSingleScene(ctx, cur, w, h, loc.progress, state.playhead);
+            ctx.fillStyle = `rgba(0,0,0,${tp * 2})`;
+            ctx.fillRect(0, 0, w, h);
+          } else {
+            drawSingleScene(ctx, next, w, h, (tp - 0.5) * 0.1, state.playhead);
+            ctx.fillStyle = `rgba(0,0,0,${(1 - tp) * 2})`;
+            ctx.fillRect(0, 0, w, h);
+          }
+        } else if (cur.transition === 'crossfade') {
+          drawSingleScene(ctx, cur, w, h, loc.progress, state.playhead);
+          scratchCanvas.width = w; scratchCanvas.height = h;
+          const sctx = scratchCanvas.getContext('2d');
+          drawSingleScene(sctx, next, w, h, tp * 0.08, state.playhead);
+          ctx.save();
+          ctx.globalAlpha = tp;
+          ctx.drawImage(scratchCanvas, 0, 0);
+          ctx.restore();
+        } else if (cur.transition === 'slide') {
+          drawSingleScene(ctx, cur, w, h, loc.progress, state.playhead);
+          scratchCanvas.width = w; scratchCanvas.height = h;
+          drawSingleScene(scratchCanvas.getContext('2d'), next, w, h, tp * 0.08, state.playhead);
+          const ep = applyEasing(tp, 'easeOut');
+          ctx.drawImage(scratchCanvas, w * (1 - ep), 0);
+        } else if (cur.transition === 'zoomflash') {
+          drawSingleScene(ctx, tp < 0.5 ? cur : next, w, h, tp < 0.5 ? loc.progress : tp * 0.08, state.playhead);
+          const flash = 1 - Math.abs(tp - 0.5) * 2;
+          ctx.fillStyle = `rgba(255,248,235,${flash * 0.78})`;
+          ctx.fillRect(0, 0, w, h);
+        }
+      } else {
+        drawSingleScene(ctx, cur, w, h, loc.progress, state.playhead);
+      }
+
+      // Sync HUD readouts
+      const tot = totalDuration();
+      $('timeCurrent').textContent = fmtTime(state.playhead);
+      $('timeTotal').textContent = fmtTime(tot);
+      $('scrubSlider').value = tot > 0 ? Math.round((state.playhead / tot) * 1000) : 0;
+      $('badgeSceneNum').textContent = `مشهد ${loc.index + 1} / ${state.scenes.length}`;
+    }
+
+    // =========================================================================
+    // Procedural Soundtrack Engine (Web Audio API)
+    // =========================================================================
+    let audioCtx = null;
+    let musicMasterGain = null;
+    let musicStopFns = [];
+    let audioDestNode = null;
+
+    function stopMusic() {
+      musicStopFns.forEach((fn) => { try { fn(); } catch (_) {} });
+      musicStopFns = [];
+    }
+
+    function ensureAudioCtx() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AC();
+        musicMasterGain = audioCtx.createGain();
+        musicMasterGain.gain.value = state.musicVol * 0.35;
+        musicMasterGain.connect(audioCtx.destination);
+        audioDestNode = audioCtx.createMediaStreamDestination();
+        musicMasterGain.connect(audioDestNode);
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      musicMasterGain.gain.setTargetAtTime(state.musicVol * 0.35, audioCtx.currentTime, 0.08);
+    }
+
+    function startMusic() {
+      stopMusic();
+      if (masterAudioEl && masterAudioFile) {
+        ensureAudioCtx();
+        masterAudioEl.volume = Math.min(1, state.musicVol);
+        masterAudioEl.currentTime = Math.min(state.playhead, masterAudioEl.duration || 0);
+        masterAudioEl.play().catch(() => {});
+        musicStopFns.push(() => masterAudioEl.pause());
+        return;
+      }
+      if (state.music === 'none') return;
+      ensureAudioCtx();
+
+      const now = audioCtx.currentTime;
+      const chords = {
+        epic: [110, 164.81, 220, 261.63],
+        ambient: [130.81, 196.0, 246.94, 329.63],
+        drone: [65.41, 98.0, 130.81],
+        piano: [174.61, 220, 261.63, 349.23]
+      }[state.music] || [110, 164.81, 220];
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = state.music === 'drone' ? 280 : state.music === 'ambient' ? 620 : 880;
+      filter.connect(musicMasterGain);
+
+      chords.forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        osc.type = state.music === 'piano' ? 'triangle' : (i === 0 ? 'sawtooth' : 'sine');
+        osc.frequency.value = freq;
+        const g = audioCtx.createGain();
+        g.gain.value = 0.001;
+        g.gain.exponentialRampToValueAtTime(0.18 / chords.length, now + 0.9);
+        osc.connect(g);
+        g.connect(filter);
+        osc.start(now);
+
+        // Subtle movement
+        const lfo = audioCtx.createOscillator();
+        const lfoG = audioCtx.createGain();
+        lfo.frequency.value = 0.14 + i * 0.06;
+        lfoG.gain.value = freq * 0.006;
+        lfo.connect(lfoG);
+        lfoG.connect(osc.frequency);
+        lfo.start(now);
+
+        musicStopFns.push(() => {
+          g.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.12);
+          setTimeout(() => { try { osc.stop(); lfo.stop(); } catch (_) {} }, 250);
+        });
+      });
+
+      if (state.music === 'piano') {
+        const notes = [261.63, 293.66, 329.63, 392.0, 440.0, 349.23];
+        let step = 0;
+        const iv = setInterval(() => {
+          if (!audioCtx) return;
+          const t0 = audioCtx.currentTime;
+          const o = audioCtx.createOscillator();
+          const og = audioCtx.createGain();
+          o.type = 'sine';
+          o.frequency.value = notes[step++ % notes.length];
+          og.gain.setValueAtTime(0.001, t0);
+          og.gain.linearRampToValueAtTime(0.14, t0 + 0.04);
+          og.gain.exponentialRampToValueAtTime(0.0008, t0 + 1.4);
+          o.connect(og); og.connect(musicMasterGain);
+          o.start(t0); o.stop(t0 + 1.5);
+        }, 900);
+        musicStopFns.push(() => clearInterval(iv));
+      }
+    }
+
+    // =========================================================================
+    // Playback Loop
+    // =========================================================================
+    let lastTs = 0;
+    let rafId = null;
+
+    function tick(ts) {
+      if (!state.playing || isExporting) return;
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(0.1, (ts - lastTs) / 1000);
+      lastTs = ts;
+
+      state.playhead += dt;
+      const tot = totalDuration();
+      if (state.loopSceneOnly) {
+        const { start, end } = getSceneTiming(state.selectedIndex);
+        if (state.playhead >= end) state.playhead = start;
+      } else if (state.playhead >= tot) {
+        state.playhead = 0;
+      }
+      renderFrame();
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function setPlaying(on, loopScene = false) {
+      state.playing = on;
+      state.loopSceneOnly = loopScene;
+      $('iconPlay').classList.toggle('hidden', on);
+      $('iconPause').classList.toggle('hidden', !on);
+      $('playPauseLabel').textContent = on ? 'إيقاف مؤقت' : 'تشغيل';
+      if (on) {
+        lastTs = 0;
+        startMusic();
+        rafId = requestAnimationFrame(tick);
+      } else {
+        cancelAnimationFrame(rafId);
+        stopMusic();
+      }
+    }
+
+    // =========================================================================
+    // UI Binding & Rendering
+    // =========================================================================
+    function renderTimeline() {
+      const strip = $('timelineStrip');
+      strip.innerHTML = '';
+      let acc = 0;
+      state.scenes.forEach((sc, idx) => {
+        const start = acc;
+        acc += Number(sc.duration) || 4;
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'scene-card shrink-0 w-36 text-right rounded-lg border border-[var(--border)] bg-[var(--background)] overflow-hidden transition hover:opacity-95';
+        card.dataset.selected = idx === state.selectedIndex ? 'true' : 'false';
+
+        const swatch = BACKDROPS.find((b) => b.id === sc.backdrop)?.swatch || '#111';
+        const thumbStyle = sc.imageDataUrl
+          ? `background-image:url('${sc.imageDataUrl}');background-size:cover;background-position:center;`
+          : `background:${swatch};`;
+
+        card.innerHTML = `
+          <div class="h-14 w-full relative" style="${thumbStyle}">
+            <span class="absolute top-1 right-1 px-1.5 py-0.5 rounded bg-black/65 text-white text-xs font-mono leading-none">${idx + 1}</span>
+            <span class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-black/65 text-white text-xs font-mono leading-none">${sc.duration}s</span>
+          </div>
+          <div class="px-2 py-1.5 space-y-0.5">
+            <div class="text-xs font-bold truncate">${sc.title || 'مشهد ' + (idx + 1)}</div>
+            <div class="text-xs text-[var(--muted-foreground)] truncate">${sc.subtitle || CAMERAS.find(c => c.id === sc.camera)?.label || ''}</div>
+          </div>
+        `;
+        card.addEventListener('click', () => {
+          state.selectedIndex = idx;
+          state.playhead = start + 0.05;
+          renderTimeline();
+          populateInspector();
+          renderFrame();
+        });
+        strip.appendChild(card);
+      });
+
+      const tot = totalDuration();
+      $('sceneCountBadge').textContent = `${state.scenes.length} مشاهد • ${tot.toFixed(1).replace(/\.0$/, '')} ث`;
+    }
+
+    function buildPresetGrids() {
+      const bg = $('backdropGrid');
+      bg.innerHTML = '';
+      BACKDROPS.forEach((b) => {
+        const el = document.createElement('button');
+        el.type = 'button';
+        el.className = 'chip-btn rounded-lg border border-[var(--border)] overflow-hidden text-right transition';
+        el.dataset.id = b.id;
+        el.innerHTML = `<div class="h-7 w-full" style="background:${b.swatch}"></div><div class="px-1.5 py-1 text-xs font-medium truncate">${b.label}</div>`;
+        el.addEventListener('click', () => {
+          const sc = state.scenes[state.selectedIndex];
+          sc.backdrop = b.id;
+          sc.imageDataUrl = null;
+          populateInspector();
+          renderTimeline();
+          renderFrame();
+        });
+        bg.appendChild(el);
+      });
+
+      const cg = $('cameraGrid');
+      cg.innerHTML = '';
+      CAMERAS.forEach((c) => {
+        const el = document.createElement('button');
+        el.type = 'button';
+        el.className = 'chip-btn px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs font-medium transition';
+        el.dataset.id = c.id;
+        el.textContent = c.label;
+        el.addEventListener('click', () => {
+          state.scenes[state.selectedIndex].camera = c.id;
+          populateInspector();
+          renderTimeline();
+          renderFrame();
+        });
+        cg.appendChild(el);
+      });
+
+      const gg = $('gradeGrid');
+      gg.innerHTML = '';
+      GRADES.forEach((g) => {
+        const el = document.createElement('button');
+        el.type = 'button';
+        el.className = 'chip-btn px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs font-medium transition';
+        el.dataset.id = g.id;
+        el.textContent = g.label;
+        el.addEventListener('click', () => {
+          const sc = state.scenes[state.selectedIndex];
+          sc.grade = g.id;
+          sc.brightness = g.brightness;
+          sc.contrast = g.contrast;
+          sc.saturation = g.saturation;
+          sc.temp = g.temp;
+          sc.vignette = g.vignette;
+          sc.grain = g.grain;
+          populateInspector();
+          renderFrame();
+        });
+        gg.appendChild(el);
+      });
+    }
+
+    function populateInspector() {
+      const sc = state.scenes[state.selectedIndex];
+      if (!sc) return;
+
+      $('fTitle').value = sc.title;
+      $('fDuration').value = sc.duration;
+      $('fDurationRange').value = Math.min(30, sc.duration);
+      $('fPrompt').value = sc.prompt;
+      $('fNegPrompt').value = sc.negPrompt;
+      $('fModel').value = sc.model;
+      $('fSeed').value = sc.seed;
+      $('fCfg').value = sc.cfg; $('valCfg').textContent = sc.cfg;
+      $('fSteps').value = sc.steps; $('valSteps').textContent = sc.steps;
+
+      $('uploadedImageNotice').classList.toggle('hidden', !sc.imageDataUrl);
+      document.querySelectorAll('#backdropGrid .chip-btn').forEach((el) => {
+        el.dataset.active = (!sc.imageDataUrl && el.dataset.id === sc.backdrop) ? 'true' : 'false';
+      });
+      document.querySelectorAll('#cameraGrid .chip-btn').forEach((el) => {
+        el.dataset.active = (el.dataset.id === sc.camera) ? 'true' : 'false';
+      });
+      document.querySelectorAll('#gradeGrid .chip-btn').forEach((el) => {
+        el.dataset.active = (el.dataset.id === sc.grade) ? 'true' : 'false';
+      });
+
+      $('fMotion').value = sc.motion; $('valMotion').textContent = sc.motion + '%';
+      $('fEasing').value = sc.easing;
+      $('fTransition').value = sc.transition;
+      $('fTransDur').value = sc.transDur; $('valTransDur').textContent = sc.transDur + ' ث';
+      $('fShake').value = sc.shake; $('valShake').textContent = sc.shake + '%';
+
+      $('fBright').value = sc.brightness; $('valBright').textContent = sc.brightness + '%';
+      $('fContrast').value = sc.contrast; $('valContrast').textContent = sc.contrast + '%';
+      $('fSat').value = sc.saturation; $('valSat').textContent = sc.saturation + '%';
+      $('fTemp').value = sc.temp; $('valTemp').textContent = sc.temp;
+      $('fVig').value = sc.vignette; $('valVig').textContent = sc.vignette + '%';
+      $('fGrain').value = sc.grain; $('valGrain').textContent = sc.grain + '%';
+      $('fVfx').value = sc.vfx;
+      $('fLetterbox').value = sc.letterbox;
+
+      $('fSubtitle').value = sc.subtitle;
+      $('fSubSecondary').value = sc.subSecondary;
+      $('fSubPos').value = sc.subPos;
+      $('fSubAnim').value = sc.subAnim;
+      $('fSubStyle').value = sc.subStyle;
+      $('fSubSize').value = sc.subSize; $('valSubSize').textContent = sc.subSize;
+      $('fSubColor').value = sc.subColor || '#ffffff';
+    }
+
+    function bindField(id, prop, opts = {}) {
+      const el = $(id);
+      const evt = opts.event || 'input';
+      el.addEventListener(evt, () => {
+        const sc = state.scenes[state.selectedIndex];
+        if (!sc) return;
+        const val = opts.num ? Number(el.value) : el.value;
+        sc[prop] = val;
+        if (opts.label) $(opts.label).textContent = val + (opts.suffix || '');
+        if (opts.sync) $(opts.sync).value = val;
+        if (opts.timeline) renderTimeline();
+        renderFrame();
+      });
+    }
+
+    // Wire tabs
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach((b) => b.dataset.active = b === btn ? 'true' : 'false');
+        document.querySelectorAll('.inspector-panel').forEach((p) => p.classList.add('hidden'));
+        $('panel-' + target).classList.remove('hidden');
+      });
+    });
+
+    // Wire scene controls
+    bindField('fTitle', 'title', { timeline: true });
+    bindField('fDuration', 'duration', { num: true, sync: 'fDurationRange', timeline: true });
+    bindField('fDurationRange', 'duration', { num: true, sync: 'fDuration', timeline: true });
+    bindField('fPrompt', 'prompt');
+    bindField('fNegPrompt', 'negPrompt');
+    bindField('fModel', 'model', { event: 'change' });
+    bindField('fSeed', 'seed', { num: true });
+    bindField('fCfg', 'cfg', { num: true, label: 'valCfg' });
+    bindField('fSteps', 'steps', { num: true, label: 'valSteps' });
+    bindField('fMotion', 'motion', { num: true, label: 'valMotion', suffix: '%' });
+    bindField('fEasing', 'easing', { event: 'change' });
+    bindField('fTransition', 'transition', { event: 'change' });
+    bindField('fTransDur', 'transDur', { num: true, label: 'valTransDur', suffix: ' ث' });
+    bindField('fShake', 'shake', { num: true, label: 'valShake', suffix: '%' });
+    bindField('fBright', 'brightness', { num: true, label: 'valBright', suffix: '%' });
+    bindField('fContrast', 'contrast', { num: true, label: 'valContrast', suffix: '%' });
+    bindField('fSat', 'saturation', { num: true, label: 'valSat', suffix: '%' });
+    bindField('fTemp', 'temp', { num: true, label: 'valTemp' });
+    bindField('fVig', 'vignette', { num: true, label: 'valVig', suffix: '%' });
+    bindField('fGrain', 'grain', { num: true, label: 'valGrain', suffix: '%' });
+    bindField('fVfx', 'vfx', { event: 'change' });
+    bindField('fLetterbox', 'letterbox', { event: 'change' });
+    bindField('fSubtitle', 'subtitle', { timeline: true });
+    bindField('fSubSecondary', 'subSecondary');
+    bindField('fSubPos', 'subPos', { event: 'change' });
+    bindField('fSubAnim', 'subAnim', { event: 'change' });
+    bindField('fSubStyle', 'subStyle', { event: 'change' });
+    bindField('fSubSize', 'subSize', { num: true, label: 'valSubSize' });
+    bindField('fSubColor', 'subColor');
+
+    $('btnRandSeed').addEventListener('click', () => {
+      state.scenes[state.selectedIndex].seed = Math.floor(Math.random() * 9999999);
+      populateInspector();
+    });
+
+    $('btnEnhancePrompt').addEventListener('click', () => {
+      const sc = state.scenes[state.selectedIndex];
+      const addon = ', ultra-detailed, volumetric lighting, 35mm cinema lens, shallow depth of field, natural film grain, masterwork color grading, smooth camera tracking';
+      if (!sc.prompt.includes('volumetric lighting')) {
+        sc.prompt = sc.prompt.trim().replace(/,$/, '') + addon;
+        populateInspector();
+        showToast('تم تحسين وصف المشهد بطابع سينمائي!');
+      } else {
+        showToast('الوصف محسّن بالفعل');
+      }
+    });
+
+    $('btnApplyGradeAll').addEventListener('click', () => {
+      const cur = state.scenes[state.selectedIndex];
+      state.scenes.forEach((sc) => {
+        sc.grade = cur.grade;
+        sc.brightness = cur.brightness;
+        sc.contrast = cur.contrast;
+        sc.saturation = cur.saturation;
+        sc.temp = cur.temp;
+        sc.vignette = cur.vignette;
+        sc.grain = cur.grain;
+        sc.letterbox = cur.letterbox;
+      });
+      renderFrame();
+      showToast('تم تطبيق التلوين والأشرطة على كل المشاهد');
+    });
+
+    $('inputSceneImage').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.scenes[state.selectedIndex].imageDataUrl = reader.result;
+        populateInspector();
+        renderTimeline();
+        renderFrame();
+        showToast('تم تحميل الصورة للمشهد');
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    });
+
+    $('btnClearSceneImage').addEventListener('click', () => {
+      state.scenes[state.selectedIndex].imageDataUrl = null;
+      populateInspector();
+      renderTimeline();
+      renderFrame();
+    });
+
+    // Global controls
+    $('selectAspect').addEventListener('change', (e) => { state.aspect = e.target.value; renderFrame(); });
+    $('selectRes').addEventListener('change', (e) => { state.res = Number(e.target.value); renderFrame(); });
+    $('selectFps').addEventListener('change', (e) => { state.fps = Number(e.target.value); });
+    $('selectMusic').addEventListener('change', (e) => {
+      state.music = e.target.value;
+      if (state.playing) startMusic();
+    });
+    $('musicVol').addEventListener('input', (e) => {
+      state.musicVol = Number(e.target.value) / 100;
+      if (musicMasterGain && audioCtx) musicMasterGain.gain.setTargetAtTime(state.musicVol * 0.35, audioCtx.currentTime, 0.05);
+      if (masterAudioEl) masterAudioEl.volume = Math.min(1, state.musicVol);
+    });
+
+    $('inputMasterAudio').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      masterAudioFile = file;
+      if (masterAudioEl) { URL.revokeObjectURL(masterAudioEl.src); }
+      masterAudioEl = new Audio(URL.createObjectURL(file));
+      $('masterAudioName').textContent = 'الصوت الخارجي: ' + file.name;
+      $('masterAudioInfo').classList.remove('hidden');
+      showToast('تم ربط ملف الصوت الخارجي');
+      if (state.playing) startMusic();
+    });
+
+    $('btnClearMasterAudio').addEventListener('click', () => {
+      if (masterAudioEl) { masterAudioEl.pause(); URL.revokeObjectURL(masterAudioEl.src); }
+      masterAudioEl = null; masterAudioFile = null;
+      $('masterAudioInfo').classList.add('hidden');
+      if (state.playing) startMusic();
+    });
+
+    // Playback buttons
+    $('btnPlayPause').addEventListener('click', () => setPlaying(!state.playing, false));
+    $('btnRestart').addEventListener('click', () => { state.playhead = 0; renderFrame(); setPlaying(true, false); });
+    $('btnPreviewScene').addEventListener('click', () => {
+      const { start } = getSceneTiming(state.selectedIndex);
+      state.playhead = start;
+      setPlaying(true, true);
+    });
+    $('scrubSlider').addEventListener('input', (e) => {
+      state.playhead = (Number(e.target.value) / 1000) * totalDuration();
+      renderFrame();
+    });
+
+    // Timeline buttons
+    $('btnAddScene').addEventListener('click', () => {
+      const sc = makeScene({ title: 'مشهد ' + (state.scenes.length + 1), backdrop: BACKDROPS[state.scenes.length % BACKDROPS.length].id });
+      state.scenes.push(sc);
+      state.selectedIndex = state.scenes.length - 1;
+      const { start } = getSceneTiming(state.selectedIndex);
+      state.playhead = start;
+      renderTimeline();
+      populateInspector();
+      renderFrame();
+      showToast('تمت إضافة مشهد جديد');
+    });
+
+    $('btnDuplicateScene').addEventListener('click', () => {
+      const src = state.scenes[state.selectedIndex];
+      const copy = { ...src, id: 'sc_' + Math.random().toString(36).slice(2, 9), title: src.title + ' (نسخة)' };
+      state.scenes.splice(state.selectedIndex + 1, 0, copy);
+      state.selectedIndex += 1;
+      renderTimeline();
+      populateInspector();
+      renderFrame();
+    });
+
+    $('btnDeleteScene').addEventListener('click', () => {
+      if (state.scenes.length <= 1) { showToast('لازم يبقى مشهد واحد على الأقل'); return; }
+      state.scenes.splice(state.selectedIndex, 1);
+      state.selectedIndex = Math.max(0, state.selectedIndex - 1);
+      state.playhead = Math.min(state.playhead, Math.max(0, totalDuration() - 0.1));
+      renderTimeline();
+      populateInspector();
+      renderFrame();
+    });
+
+    // TTS preview
+    $('btnSpeakPreview').addEventListener('click', () => {
+      const text = $('fSubtitle').value.trim();
+      if (!text) { showToast('اكتب نصاً أولاً'); return; }
+      if (!('speechSynthesis' in window)) { showToast('المتصفح لا يدعم النطق المباشر'); return; }
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'ar-SA';
+      u.rate = 0.95;
+      window.speechSynthesis.speak(u);
+    });
+
+    // Save / Load Project JSON
+    $('btnSaveProject').addEventListener('click', () => {
+      const data = {
+        app: 'mukhrij-studio',
+        version: 1,
+        aspect: state.aspect,
+        res: state.res,
+        fps: state.fps,
+        music: state.music,
+        scenes: state.scenes
+      };
+      downloadText('mukhrij-project.json', JSON.stringify(data, null, 2), 'application/json');
+      showToast('تم حفظ ملف المشروع');
+    });
+
+    $('inputLoadProject').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const data = JSON.parse(r.result);
+          if (Array.isArray(data.scenes) && data.scenes.length) {
+            state.scenes = data.scenes;
+            state.aspect = data.aspect || '16:9';
+            state.res = data.res || 1080;
+            state.fps = data.fps || 30;
+            state.music = data.music || 'epic';
+            state.selectedIndex = 0;
+            state.playhead = 0;
+            $('selectAspect').value = state.aspect;
+            $('selectRes').value = String(state.res);
+            $('selectFps').value = String(state.fps);
+            $('selectMusic').value = state.music;
+            renderTimeline();
+            populateInspector();
+            renderFrame();
+            showToast('تم استيراد المشروع بنجاح');
+          }
+        } catch (_) { showToast('ملف المشروع غير صالح'); }
+      };
+      r.readAsText(file);
+      e.target.value = '';
+    });
+
+    // Export ComfyUI / Backend Plan JSON
+    $('btnExportComfy').addEventListener('click', () => {
+      const plan = {
+        generator: 'mukhrij-studio',
+        comfyui_url: state.engine.comfyUrl,
+        aspect: state.aspect,
+        resolution: getCanvasSize(),
+        fps: state.fps,
+        scenes: state.scenes.map((s, idx) => ({
+          index: idx + 1,
+          title: s.title,
+          duration_sec: s.duration,
+          model: s.model,
+          prompt: s.prompt,
+          negative_prompt: s.negPrompt,
+          seed: s.seed,
+          cfg: s.cfg,
+          steps: s.steps,
+          camera_motion: s.camera,
+          subtitle_ar: s.subtitle,
+          transition: s.transition
+        }))
+      };
+      downloadText('mukhrij-comfyui-plan.json', JSON.stringify(plan, null, 2), 'application/json');
+      showToast('تم تنزيل خطة ComfyUI جاهزة للتشغيل');
+    });
+
+    function downloadText(name, content, type) {
+      const blob = new Blob([content], { type });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+    }
+
+    // Engine Modal
+    $('btnEngineModal').addEventListener('click', () => {
+      $('cfgMode').value = state.engine.mode;
+      $('cfgBackendUrl').value = state.engine.backendUrl;
+      $('cfgComfyUrl').value = state.engine.comfyUrl;
+      $('cfgOllamaUrl').value = state.engine.ollamaUrl;
+      $('engineModal').classList.remove('hidden');
+    });
+    $('btnCloseEngineModal').addEventListener('click', () => $('engineModal').classList.add('hidden'));
+    $('btnSaveEngineCfg').addEventListener('click', () => {
+      state.engine.mode = $('cfgMode').value;
+      state.engine.backendUrl = $('cfgBackendUrl').value.trim().replace(/\/$/, '');
+      state.engine.comfyUrl = $('cfgComfyUrl').value.trim().replace(/\/$/, '');
+      state.engine.ollamaUrl = $('cfgOllamaUrl').value.trim().replace(/\/$/, '');
+      $('engineStatusLabel').textContent = state.engine.mode === 'browser' ? 'محرك المتصفح الحر' : 'الخادم المحلي (ComfyUI)';
+      $('engineModal').classList.add('hidden');
+      showToast('تم حفظ إعدادات المحرك');
+    });
+
+    $('btnTestBackend').addEventListener('click', async () => {
+      const url = $('cfgBackendUrl').value.trim().replace(/\/$/, '') + '/api/health';
+      const box = $('cfgTestResult');
+      box.classList.remove('hidden');
+      box.textContent = 'جارٍ فحص الاتصال...';
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        box.textContent = `متصل بنجاح • FFmpeg: ${data.ffmpeg ? 'متوفر' : 'غير متوفر'} • ComfyUI: ${data.comfyui ? 'متصل' : 'غير متصل'}`;
+      } catch (_) {
+        box.textContent = 'تعذر الوصول للخادم المحلي الآن. شغّل start.sh أو start.bat في مجلد mukhrij-studio على جهازك.';
+      }
+    });
+
+    $('btnGenerateBackend').addEventListener('click', async () => {
+      const sc = state.scenes[state.selectedIndex];
+      try {
+        const res = await fetch(state.engine.backendUrl + '/api/comfy/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            prompt: sc.prompt,
+            negative_prompt: sc.negPrompt,
+            model: sc.model,
+            seed: sc.seed,
+            cfg: sc.cfg,
+            steps: sc.steps,
+            duration: sc.duration,
+            comfyui_url: state.engine.comfyUrl
+          })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          showToast('تم إرسال المشهد بنجاح! ID: ' + data.prompt_id);
+          $('backendNote').textContent = 'تم الإرسال إلى ComfyUI بنجاح: ' + data.prompt_id;
+        } else {
+          showToast(data.error || 'تعذر التوليد عبر ComfyUI');
+          $('backendNote').textContent = data.error || 'تحقق من تشغيل ComfyUI';
+        }
+      } catch (_) {
+        showToast('شغّل الخادم المحلي mukhrij-studio أولاً للربط مع ComfyUI');
+      }
+    });
+
+    // =========================================================================
+    // Real Browser Video Export (Canvas + WebAudio -> MediaRecorder .webm)
+    // =========================================================================
+    $('btnCancelExport').addEventListener('click', () => { exportAbort = true; });
+    $('btnCloseDownload').addEventListener('click', () => $('downloadBanner').classList.add('hidden'));
+
+    $('btnExportVideo').addEventListener('click', async () => {
+      if (isExporting) return;
+      if (typeof MediaRecorder === 'undefined') {
+        showToast('متصفحك لا يدعم MediaRecorder لتصدير الفيديو مباشرة');
+        return;
+      }
+
+      setPlaying(false);
+      isExporting = true;
+      exportAbort = false;
+      $('downloadBanner').classList.add('hidden');
+      $('exportBanner').classList.remove('hidden');
+      $('liveRecBadge').classList.remove('hidden');
+
+      syncCanvasSize();
+      const canvas = $('previewCanvas');
+      const fps = Math.max(15, Number(state.fps) || 30);
+      const tot = totalDuration();
+
+      const stream = canvas.captureStream(fps);
+      if (state.music !== 'none' || masterAudioFile) {
+        try {
+          ensureAudioCtx();
+          if (audioDestNode) {
+            audioDestNode.stream.getAudioTracks().forEach((tr) => stream.addTrack(tr));
+          }
+          state.playhead = 0;
+          startMusic();
+        } catch (_) {}
+      }
+
+      const mimeCandidates = [
+        'video/webm;codecs=vp9,opus',
+        'video/webm;codecs=vp8,opus',
+        'video/webm;codecs=vp9',
+        'video/webm'
+      ];
+      const mimeType = mimeCandidates.find((m) => MediaRecorder.isTypeSupported(m)) || 'video/webm';
+      const chunks = [];
+      let recorder;
+      try {
+        recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: state.res >= 1080 ? 8_000_000 : 4_500_000 });
+      } catch (_) {
+        recorder = new MediaRecorder(stream);
+      }
+
+      recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+
+      const done = new Promise((resolve) => { recorder.onstop = resolve; });
+      recorder.start(100);
+
+      const startWall = performance.now();
+      await new Promise((resolve) => {
+        function step() {
+          if (exportAbort) return resolve();
+          const elapsed = (performance.now() - startWall) / 1000;
+          state.playhead = Math.min(elapsed, tot);
+          renderFrame();
+          const pct = Math.min(100, Math.round((state.playhead / tot) * 100));
+          $('exportPercent').textContent = pct + '%';
+          $('exportProgressBar').style.width = pct + '%';
+          $('exportStatusText').textContent = `جارٍ إخراج الفيديو (${fmtTime(state.playhead)} / ${fmtTime(tot)})...`;
+          if (elapsed >= tot) return resolve();
+          requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      });
+
+      stopMusic();
+      recorder.stop();
+      await done;
+
+      isExporting = false;
+      $('exportBanner').classList.add('hidden');
+      $('liveRecBadge').classList.add('hidden');
+
+      if (!exportAbort && chunks.length > 0) {
+        const blob = new Blob(chunks, { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const mb = (blob.size / (1024 * 1024)).toFixed(2);
+        const { w, h } = getCanvasSize();
+        $('downloadLink').href = url;
+        $('downloadLink').download = `mukhrij-${w}x${h}-${fps}fps.webm`;
+        $('downloadMeta').textContent = `${w}x${h} • ${fps} FPS • ${fmtTime(tot)} • ${mb} MB`;
+        $('downloadBanner').classList.remove('hidden');
+        showToast('تم تجهيز الفيديو للتنزيل!');
+      } else {
+        showToast('تم إلغاء التصدير');
+      }
+      state.playhead = 0;
+      renderFrame();
+    });
+
+    // Init
+    buildPresetGrids();
+    renderTimeline();
+    populateInspector();
+    renderFrame();
+
+    // Register PWA Service Worker when served over HTTPS or localhost
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === '127.0.0.1' || location.hostname === 'localhost')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    // One-tap Android/Chrome Install App prompt
+    let deferredInstallPrompt = null;
+    const installBtn = $('btnInstallPwa');
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if (installBtn) installBtn.classList.remove('hidden');
+    });
+    if (installBtn) {
+      installBtn.addEventListener('click', async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        installBtn.classList.add('hidden');
+      });
+    }
+    window.addEventListener('appinstalled', () => {
+      if (installBtn) installBtn.classList.add('hidden');
+      showToast('تم تثبيت تطبيق مِخرج على هاتفك بنجاح!');
+    });
+  </script>
+</body>
+</html>
