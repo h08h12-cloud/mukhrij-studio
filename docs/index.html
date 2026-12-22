@@ -164,19 +164,25 @@
         <h2 class="text-base font-bold">اصنع الفيديو</h2>
       </div>
 
-      <button id="btnBuildNow" type="button"
+      <button id="btnOpenI2V" type="button"
         class="w-full py-3.5 rounded-xl text-base font-extrabold shadow-lg active:scale-[0.99] transition"
         style="background:var(--primary);color:var(--primary-text)">
-        🎬 اصنع الفيديو الآن على موبايلي
+        🖼️ حوّل صورك إلى مقاطع AI طويلة
+      </button>
+
+      <button id="btnBuildNow" type="button"
+        class="w-full py-3 rounded-xl text-sm font-bold border active:scale-[0.99] transition"
+        style="background:var(--card-2);border-color:var(--border);color:var(--text)">
+        🎬 اصنع فيديو سريع فوراً على موبايلي
       </button>
 
       <button id="btnOpenColab" type="button"
-        class="w-full py-3 rounded-xl text-sm font-bold border active:scale-[0.99] transition"
-        style="background:var(--card-2);border-color:var(--border);color:var(--text)">
-        🤖 توليد فيديو واقعي بالذكاء الاصطناعي
+        class="w-full py-2.5 rounded-xl text-xs font-bold border active:scale-[0.99] transition"
+        style="background:var(--card-2);border-color:var(--border);color:var(--muted)">
+        📜 أو اصنع فيديو من سيناريو نصي (بدون صور)
       </button>
       <p class="text-xs text-center leading-relaxed" style="color:var(--muted)">
-        الزر الأول يجهّزلك الفيديو فوراً داخل موبايلك • الزر الثاني ينسخ السيناريو ويفتح مولّد الذكاء الاصطناعي المجاني على <bdi>Google Colab</bdi>.
+        الزر البرتقالي يفتح محوّل الصور إلى فيديو ذكاء اصطناعي حقيقي مع تمديد متواصل على <bdi>Google Colab</bdi>.
       </p>
     </section>
 
@@ -234,6 +240,7 @@
 
   <script>
     const COLAB_URL = 'https://colab.research.google.com/github/h08h12-cloud/mukhrij-studio/blob/main/Mukhrij_Wan21_Colab_T4.ipynb';
+    const I2V_COLAB_URL = 'https://colab.research.google.com/github/h08h12-cloud/mukhrij-studio/blob/main/Mukhrij_I2V_LTX_Colab.ipynb';
 
     const PRESETS = {
       baghdad:
@@ -734,6 +741,17 @@
 
     $('btnPlay').addEventListener('click', () => setPlaying(!state.playing));
     $('btnSaveVideo').addEventListener('click', exportVideo);
+
+    $('btnOpenI2V').addEventListener('click', async () => {
+      const txt = $('scenarioInput').value.trim();
+      if (txt && navigator.clipboard) {
+        try {
+          await navigator.clipboard.writeText(txt);
+          toast('تم نسخ الوصف! ارفع صورك داخل Google Colab');
+        } catch (_) {}
+      }
+      window.open(I2V_COLAB_URL, '_blank', 'noopener');
+    });
 
     $('btnOpenColab').addEventListener('click', async () => {
       const txt = $('scenarioInput').value.trim();
